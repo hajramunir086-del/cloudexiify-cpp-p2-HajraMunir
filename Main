@@ -1,0 +1,327 @@
+#include <iostream>
+#include <fstream>
+#include <iomanip>
+#include "Student.h"
+
+using namespace std;
+
+const int MAX = 50;
+
+Student students[MAX];
+int countStudents = 0;
+
+float calcAverage(Student s)
+{
+    return (s.math + s.physics + s.english) / 3.0;
+}
+
+void addStudent()
+{
+    if(countStudents >= MAX)
+    {
+        cout << "Maximum students reached!\n";
+        return;
+    }
+
+    Student s;
+
+    s.id = countStudents + 1;
+
+    cin.ignore();
+
+    cout << "\nEnter Name: ";
+    getline(cin,s.name);
+
+    cout << "Roll Number: ";
+    cin >> s.rollNumber;
+
+    cout << "Math Marks: ";
+    cin >> s.math;
+
+    while(s.math < 0 || s.math > 100)
+    {
+        cout << "Enter marks between 0 and 100: ";
+        cin >> s.math;
+    }
+
+    cout << "Physics Marks: ";
+    cin >> s.physics;
+
+    while(s.physics < 0 || s.physics > 100)
+    {
+        cout << "Enter marks between 0 and 100: ";
+        cin >> s.physics;
+    }
+
+    cout << "English Marks: ";
+    cin >> s.english;
+
+    while(s.english < 0 || s.english > 100)
+    {
+        cout << "Enter marks between 0 and 100: ";
+        cin >> s.english;
+    }
+
+    s.average = calcAverage(s);
+
+    students[countStudents++] = s;
+
+    cout << "\nStudent Added Successfully!\n";
+}
+#include <iostream>
+#include <fstream>
+#include <iomanip>
+#include <string>
+
+using namespace std;
+
+const int MAX = 50;
+
+struct Student
+{
+    int id;
+    string name;
+    int rollNumber;
+    float math;
+    float physics;
+    float english;
+    float average;
+};
+
+Student students[MAX];
+int countStudents = 0;
+
+float calcAverage(Student s)
+{
+    return (s.math + s.physics + s.english) / 3.0;
+}
+
+void addStudent()
+{
+    if(countStudents >= MAX)
+    {
+        cout << "Maximum students reached!\n";
+        return;
+    }
+
+    Student s;
+
+    s.id = countStudents + 1;
+
+    cin.ignore();
+
+    cout << "\nName: ";
+    getline(cin,s.name);
+
+    cout << "Roll Number: ";
+    cin >> s.rollNumber;
+
+    cout << "Math: ";
+    cin >> s.math;
+
+    while(s.math < 0 || s.math > 100)
+    {
+        cout << "Enter valid marks: ";
+        cin >> s.math;
+    }
+
+    cout << "Physics: ";
+    cin >> s.physics;
+
+    while(s.physics < 0 || s.physics > 100)
+    {
+        cout << "Enter valid marks: ";
+        cin >> s.physics;
+    }
+
+    cout << "English: ";
+    cin >> s.english;
+
+    while(s.english < 0 || s.english > 100)
+    {
+        cout << "Enter valid marks: ";
+        cin >> s.english;
+    }
+
+    s.average = calcAverage(s);
+
+    students[countStudents++] = s;
+
+    cout << "Student Added Successfully!\n";
+}
+
+void displayAll()
+{
+    if(countStudents == 0)
+    {
+        cout << "No students available.\n";
+        return;
+    }
+
+    cout << "\n=====================================================================\n";
+
+    cout << left
+         << setw(5) << "ID"
+         << setw(20) << "Name"
+         << setw(10) << "Roll"
+         << setw(10) << "Math"
+         << setw(10) << "Physics"
+         << setw(10) << "English"
+         << setw(10) << "Avg" << endl;
+
+    cout << "=====================================================================\n";
+
+    for(int i=0;i<countStudents;i++)
+    {
+        cout << left
+             << setw(5) << students[i].id
+             << setw(20) << students[i].name
+             << setw(10) << students[i].rollNumber
+             << setw(10) << students[i].math
+             << setw(10) << students[i].physics
+             << setw(10) << students[i].english
+             << setw(10) << fixed << setprecision(1)
+             << students[i].average << endl;
+    }
+}
+
+void showStats()
+{
+    if(countStudents == 0)
+    {
+        cout << "No students available.\n";
+        return;
+    }
+
+    int topper = 0;
+    float total = 0;
+
+    for(int i=0;i<countStudents;i++)
+    {
+        total += students[i].average;
+
+        if(students[i].average > students[topper].average)
+            topper = i;
+    }
+
+    cout << "\nClass Average: "
+         << total/countStudents << endl;
+
+    cout << "Topper: "
+         << students[topper].name
+         << " ("
+         << students[topper].average
+         << ")\n";
+}
+
+void sortStudents()
+{
+    for(int i=0;i<countStudents-1;i++)
+    {
+        for(int j=0;j<countStudents-i-1;j++)
+        {
+            if(students[j].average >
+               students[j+1].average)
+            {
+                Student temp = students[j];
+                students[j] = students[j+1];
+                students[j+1] = temp;
+            }
+        }
+    }
+
+    cout << "Sorted Successfully!\n";
+}
+
+void saveToFile()
+{
+    ofstream file("students.txt");
+
+    file << countStudents << endl;
+
+    for(int i=0;i<countStudents;i++)
+    {
+        file << students[i].id << endl;
+        file << students[i].name << endl;
+        file << students[i].rollNumber << endl;
+        file << students[i].math << endl;
+        file << students[i].physics << endl;
+        file << students[i].english << endl;
+    }
+
+    file.close();
+
+    cout << "Saved Successfully!\n";
+}
+
+void loadFromFile()
+{
+    ifstream file("students.txt");
+
+    if(!file.is_open())
+        return;
+
+    file >> countStudents;
+
+    file.ignore();
+
+    for(int i=0;i<countStudents;i++)
+    {
+        file >> students[i].id;
+        file.ignore();
+
+        getline(file,students[i].name);
+
+        file >> students[i].rollNumber;
+        file >> students[i].math;
+        file >> students[i].physics;
+        file >> students[i].english;
+
+        file.ignore();
+
+        students[i].average =
+        calcAverage(students[i]);
+    }
+
+    file.close();
+}
+
+int main()
+{
+    loadFromFile();
+
+    int choice;
+
+    do
+    {
+        cout << "\n===== STUDENT RECORD SYSTEM =====\n";
+        cout << "1. Add Student\n";
+        cout << "2. View Students\n";
+        cout << "3. Show Statistics\n";
+        cout << "4. Sort by Average\n";
+        cout << "5. Save to File\n";
+        cout << "6. Load from File\n";
+        cout << "7. Exit\n";
+
+        cout << "Choice: ";
+        cin >> choice;
+
+        switch(choice)
+        {
+            case 1: addStudent(); break;
+            case 2: displayAll(); break;
+            case 3: showStats(); break;
+            case 4: sortStudents(); break;
+            case 5: saveToFile(); break;
+            case 6: loadFromFile(); break;
+            case 7: saveToFile();
+                    cout << "Goodbye!\n";
+                    break;
+            default:
+                    cout << "Invalid Choice!\n";
+        }
+
+    }while(choice != 7);
+
+    return 0;
+}
